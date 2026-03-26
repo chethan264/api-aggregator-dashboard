@@ -1,0 +1,46 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-aggregator
+  # Configuring caching type to simple in-memory
+  cache:
+    type: simple
+
+# External API Configurations (Placeholders for user to fill)
+api:
+  weather:
+    url: "https://api.openweathermap.org/data/2.5/weather?q={city}&appid={apiKey}&units=metric"
+    key: "YOUR_OPENWEATHERMAP_API_KEY"
+  news:
+    url: "https://newsapi.org/v2/top-headlines?country={country}&category={category}&apiKey={apiKey}"
+    key: "YOUR_NEWSAPI_API_KEY"
+  crypto:
+    url: "https://api.coingecko.com/api/v3/simple/price?ids={ids}&vs_currencies={currencies}"
+
+# CORS Configuration for the frontend
+cors:
+  allowed-origins: "http://localhost:5173"
+
+# Resilience4j configurations
+resilience4j.circuitbreaker:
+  instances:
+    externalApi:
+      slidingWindowSize: 5
+      failureRateThreshold: 50
+      waitDurationInOpenState: 10s
+      permittedNumberOfCallsInHalfOpenState: 3
+
+resilience4j.ratelimiter:
+  instances:
+    externalApi:
+      limitForPeriod: 10
+      limitRefreshPeriod: 1s
+      timeoutDuration: 0
+
+resilience4j.retry:
+  instances:
+    externalApi:
+      maxAttempts: 3
+      waitDuration: 1s
